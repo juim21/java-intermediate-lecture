@@ -339,9 +339,9 @@ def build():
             )
         else:
             next_btn = (
-                f'<a class="nav-btn next" href="https://juim21.github.io/spring-core-lecture/">'
-                f'<span class="nav-dir">🌱 다음 코스 →</span>'
-                f'<span class="nav-title">스프링 기본편 보러가기</span>'
+                f'<a class="nav-btn next" href="https://juim21.github.io/java-advanced-lecture/">'
+                f'<span class="nav-dir">⚡ 다음 코스 →</span>'
+                f'<span class="nav-title">실전 자바 고급편 보러가기</span>'
                 f'</a>'
             )
 
@@ -536,8 +536,8 @@ def build():
       text-decoration: none; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left;
     }}
     [data-theme="dark"] .course-nav-btn {{ color: #60a5fa; }}
-    .course-nav-btn.next {{ text-align: right; background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35); color: #059669; }}
-    [data-theme="dark"] .course-nav-btn.next {{ color: #34d399; }}
+    .course-nav-btn.next {{ text-align: right; background: rgba(124, 58, 237, 0.12); border-color: rgba(124, 58, 237, 0.35); color: #7c3aed; }}
+    [data-theme="dark"] .course-nav-btn.next {{ color: #a78bfa; }}
     .course-nav-btn .cn-dir {{ font-size: 10px; font-weight: 600; opacity: 0.8; }}
     .course-nav-btn .cn-name {{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 
@@ -689,9 +689,9 @@ def build():
               <div>중급편<span class="gnb-subdesc">컬렉션 · 예외 · 제네릭 · 람다</span></div>
               <span class="gnb-pill live">현재</span>
             </a>
-            <a class="gnb-sublink disabled" href="#soon" onclick="showSoon('Java 고급편'); return false;">
-              <div>고급편<span class="gnb-subdesc">멀티스레드 · 동시성 · I/O</span></div>
-              <span class="gnb-pill">준비 중</span>
+            <a class="gnb-sublink" href="https://juim21.github.io/java-advanced-lecture/">
+              <div>고급편<span class="gnb-subdesc">멀티스레드 · 동시성 · WAS · 리플렉션</span></div>
+              <span class="gnb-pill live">이동</span>
             </a>
           </div>
         </li>
@@ -745,9 +745,9 @@ def build():
         <span class="cn-dir">← 이전 코스</span>
         <span class="cn-name">☕ Java 기본</span>
       </a>
-      <a class="course-nav-btn next" href="https://juim21.github.io/spring-core-lecture/">
+      <a class="course-nav-btn next" href="https://juim21.github.io/java-advanced-lecture/">
         <span class="cn-dir">다음 코스 →</span>
-        <span class="cn-name">🌱 Spring 기본</span>
+        <span class="cn-name">⚡ Java 고급</span>
       </a>
     </div>
   </aside>
