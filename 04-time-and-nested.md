@@ -23,16 +23,42 @@ Java 8+부터는 불변이고 직관적인 **`java.time`** 패키지를 씁니�
 ## 2. 중첩 클래스 & 익명 클래스 (언제 쓸까?)
 
 클래스 안에 또 다른 클래스를 넣는 이유는 딱 하나: **"이 클래스는 오직 바깥 클래스 안에서만 쓰니까 가까이에 묶어 캡슐화하자!"**
+*(예: `OrderResponse` 안에서만 쓰는 `Item`을 별도 파일로 빼지 않고 안쪽에 묶어두기!)*
 
-1. **정적 중첩 클래스 (`static class`) — ⭐ 실무에서 95% 이것만 씀!**
-   - 바깥 인스턴스 참조를 안 가져서 메모리 누수가 없고 독립적! (예: DTO 내부 클래스, 테스트용 `@Configuration static class`)
-2. **내부 클래스 (non-static `class`)**: 바깥 인스턴스에 강하게 연결됨 (메모리 누수 위험으로 실무에서 잘 안 씀).
-3. **익명 클래스 (`new Interface() { ... }`)**: 이름 없이 **딱 1번만 쓰고 버릴 구현체**를 즉석에서 생성! (이걸 1줄로 줄인 게 바로 **11강의 람다(Lambda)**!)
+### 2-1. 정적 중첩 클래스 (`static class`) vs 내부 클래스 (`static` 없는 `class`)
+**🏠 비유: 독립된 별채 vs 본채에 전선으로 묶인 방**
+
+| 구분 | 정적 중첩 클래스 (`static class`) ⭐ | 내부 클래스 (non-static `class`) |
+| :--- | :--- | :--- |
+| **관계** | 위치만 바깥 클래스 안일 뿐 **완전히 독립된 남남** | 바깥 객체(`Outer`)에 **보이지 않는 밧줄(`Outer.this`)로 묶임** |
+| **생성 방법** | `new Outer.StaticNested()` *(바깥 객체 없이 혼자 생성 OK!)* | `outer.new Inner()` *(바깥 객체가 무조건 있어야 생성 가능!)* |
+| **바깥 필드 접근** | 바깥의 `static` 변수만 접근 가능 | 바깥의 일반 인스턴스 변수(`private` 포함)도 바로 접근 가능 |
+| **메모리 안전** | ✅ **안전** (바깥 객체 참조 안 가짐) | ⚠️ **메모리 누수 위험** (바깥 객체를 계속 붙잡고 있음!) |
+
+> 💡 **실무 철칙**: 특별한 이유가 없으면 중첩 클래스에는 **무조건 `static`을 붙이세요!** *(클래스 안에 중첩 `record`나 `enum`을 넣으면 자바가 자동으로 `static`을 붙여줍니다.)*
+
+### 2-2. 익명 클래스 (`new Interface() { ... }`) — "1회용 즉석 구현체"
+인터페이스를 구현해야 하는데 **프로그램 전체에서 딱 1번만 쓰고 다시는 안 쓸 기능**이라면, 새 클래스 파일을 만들지 않고 **이름 없이 선언과 동시에 즉석에서 객체 1개를 생성**합니다!
+```java
+// ① 익명 클래스: 이름 없이 그 자리에서 바로 구현해서 1번 쓰고 버림!
+Greeter anon = new Greeter() {
+    @Override public void greet() { System.out.println("안녕하세요!"); }
+};
+
+// ② Java 8+ 람다: 메서드가 1개뿐인 익명 클래스를 1줄로 압축! (11강에서 상세 학습!)
+Greeter lambda = () -> System.out.println("안녕하세요!");
+```
+
+### 💡 실무에서 실제로 만나는 딱 3곳!
+1. **DTO 묶기**: `OrderDto.CreateRequest`, `OrderDto.Response` → **`static class` / `record`**
+2. **스프링 테스트 전용 설정**: `@Configuration static class TestConfig { ... }`
+3. **1회성 동작 전달**: 옛날 `new Comparator<>() { ... }` 익명 클래스 → 요즘엔 **람다**로 대체!
 
 ---
 
-## 🧪 직접 따라 치는 실습: `LocalDateTime` 포맷팅 & 익명 클래스 → 람다 맛보기
+## 🧪 직접 따라 치는 실습: `LocalDateTime` & 중첩·내부·익명 클래스 비교
 
+### 실습 A: `LocalDateTime` 포맷팅 & 익명 클래스 → 람다 맛보기
 > 📁 파일 위치: `mid04/TimeAndAnonMain.java`
 
 ```java
@@ -76,6 +102,62 @@ public class TimeAndAnonMain {
 
         // 3. ✨ 미리보기: 위 익명 클래스를 람다(Lambda)로 1줄 단축!
         measureTime(() -> System.out.println("람다로 초간단 주문 처리 중!"));
+    }
+}
+```
+
+### 실습 B: `static class` vs 내부 `class` vs 익명 클래스 한눈에 비교하기
+> 📁 파일 위치: `mid04/NestedDetailMain.java`
+
+```java
+package mid04;
+
+public class NestedDetailMain {
+
+    private final String instanceField = "바깥 인스턴스 변수";
+    private static final String STATIC_FIELD = "바깥 static 변수";
+
+    // 1. 정적 중첩 클래스 (독립적! ⭐ 실무 95%)
+    static class StaticNested {
+        void print() {
+            System.out.println("[StaticNested] " + STATIC_FIELD);
+            // System.out.println(instanceField); // ❌ 컴파일 에러! 바깥 인스턴스 모름!
+        }
+    }
+
+    // 2. 내부 클래스 (바깥 인스턴스에 밧줄로 묶임!)
+    class Inner {
+        void print() {
+            System.out.println("[Inner] " + instanceField + " / " + STATIC_FIELD); // ✅ 접근 가능!
+        }
+    }
+
+    interface Greeter {
+        void greet();
+    }
+
+    public static void main(String[] args) {
+        // 1) static class: 바깥 객체 없이 바로 생성!
+        StaticNested s = new StaticNested();
+        s.print();
+
+        // 2) non-static inner class: 반드시 바깥 객체(outer)를 먼저 만들어야 생성 가능!
+        NestedDetailMain outer = new NestedDetailMain();
+        Inner inner = outer.new Inner();
+        inner.print();
+
+        // 3) 익명 클래스: Greeter 구현체를 이름 없이 즉석 생성!
+        Greeter anon = new Greeter() {
+            @Override
+            public void greet() {
+                System.out.println("[익명 클래스] 안녕하세요!");
+            }
+        };
+        anon.greet();
+
+        // 4) 람다: 익명 클래스의 최신 축약 버전!
+        Greeter lambda = () -> System.out.println("[람다] 안녕하세요!");
+        lambda.greet();
     }
 }
 ```
